@@ -12,7 +12,16 @@
 This package is an implementation of the [World Integrated Trade Solution API](https://wits.worldbank.org/witsapiintro.aspx).
 Use this package to explore the [Trade and Tariff Data](https://wits.worldbank.org/) published by the [World Bank](https://www.worldbank.org/).
 
-This python package itself is licenced under the MIT License. Different Terms and Conditions apply to the WITS data itself, please read the [Frequently Asked Questions](https://wits.worldbank.org/faqs.html) on the WITS website.
+## Data and API terms
+
+`world_trade_data` is an independent Python client for the World Integrated
+Trade Solution (WITS) API. The MIT license covers the client software. API
+access and use of retrieved data are subject to WITS terms and the applicable
+provider terms, including attribution, reuse, and redistribution requirements.
+
+[WITS terms](https://wits.worldbank.org/WITS/wits/registration/TermsAndCondtions.aspx) ·
+[WITS data FAQs](https://wits.worldbank.org/faqs.html) ·
+[UNCTAD TRAINS terms](https://wits.worldbank.org/data/public/UNCTAD_TermsofUseandDisclaimer.pdf)
 
 # Quick tutorial
 
@@ -66,6 +75,41 @@ get codes rather than full description for products and countries:
 ```python
 wits.get_indicator('MPRT-TRD-VL', reporter='usa', year='2017', name_or_id='id')
 ```
+
+## Request annual totals and partner shares
+
+Pass one year as an integer or a string. For a Trade Stats range, pass a
+two-element list such as `[2010, 2023]` or `["2010", "2023"]`. The API
+returns the years available for that reporter, partner, indicator, and
+product. Check the returned years before comparing series.
+
+```python
+world_imports = wits.get_indicator(
+    "MPRT-TRD-VL", reporter="usa", partner="wld", product="Total",
+    year=[2010, 2023], name_or_id="id",
+)
+world_imports.index.get_level_values("Year").unique()
+```
+
+`product="Total"` requests the all-merchandise value in thousands of current
+U.S. dollars. To calculate Mexico's share, request the same measure with
+`partner="mex"` and divide its value by the `wld` total for each common year.
+WITS also publishes the percentage directly with `MPRT-PRTNR-SHR`. Use
+`product="999999"` for that indicator because its product dimension is
+not applicable.
+
+```python
+mexico_share = wits.get_indicator(
+    "MPRT-PRTNR-SHR", reporter="usa", partner="mex", product="999999",
+    year=2023, name_or_id="id",
+)
+mexico_share
+```
+
+For detailed tariff schedules, `get_tariff_reported` and
+`get_tariff_estimated` take numeric country codes as strings. For example,
+pass `reporter="840", partner="124", year="2012"` for the United States
+and Canada. Keep leading zeros in country and product codes.
 
 ## Sample use case
 

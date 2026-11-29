@@ -42,6 +42,50 @@ def test_data_request(monkeypatch, is_tariff):
     assert frame.Value.dtype == "float64"
 
 
+@pytest.mark.parametrize(
+    "year, encoded",
+    [
+        (2023, "2023"),
+        ("2023", "2023"),
+        ([2010, 2023], "2010;2023"),
+        (["2010", "2023"], "2010;2023"),
+    ],
+)
+def test_indicator_year_forms(monkeypatch, caplog, year, encoded):
+    payload = json.loads(
+        (Path(__file__).parent / "data" / "sample_trade_data.json").read_text()
+    )
+    get = Mock()
+    get.return_value.json.return_value = payload
+    monkeypatch.setattr(requests, "get", get)
+
+    get_indicator("MPRT-TRD-VL", "usa", product="Total", year=year)
+
+    assert f"/year/{encoded}/" in get.call_args.args[0]
+    assert "Limitation on Data Request" not in caplog.text
+
+
+@pytest.mark.parametrize(
+    "reporter, partner, product, year, warns",
+    [
+        (["usa", "ALL"], "All", "Total", 2023, True),
+        ("usa", "all", "ALL", ["All"], True),
+        ("usa", "all", "all", 2023, False),
+    ],
+)
+def test_request_limit_warning(
+    monkeypatch, caplog, reporter, partner, product, year, warns
+):
+    get = Mock(side_effect=requests.HTTPError("mock response"))
+    monkeypatch.setattr(requests, "get", get)
+    with pytest.raises(requests.HTTPError, match="mock response"):
+        get_indicator(
+            "MPRT-TRD-VL", reporter, partner=partner, product=product, year=year
+        )
+    get.assert_called_once()
+    assert ("Limitation on Data Request" in caplog.text) is warns
+
+
 def test_http_error(monkeypatch):
     response = Mock()
     response.raise_for_status.side_effect = requests.HTTPError("unavailable")

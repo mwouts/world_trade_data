@@ -103,6 +103,7 @@ def _get_data(
         "datasource": datasource,
     }
     args.update(kwargs)
+    encoded = {key: semicolon_separated_strings(value) for key, value in args.items()}
     list_args = []
 
     if datasource == "trn":
@@ -110,12 +111,12 @@ def _get_data(
     else:
         order = ["datasource", "reporter", "year", "partner", "product"]
     for arg in order + list(kwargs.keys()):
-        list_args.append(arg)
-        list_args.append(semicolon_separated_strings(args[arg]))
+        list_args.extend((arg, encoded[arg]))
 
-    if ("all" in reporter.lower() and "all" in partner.lower()) or sum(
-        ["all" in args[k] for k in args]
-    ) >= 3:
+    all_dimensions = {
+        key for key, value in encoded.items() if "all" in value.lower().split(";")
+    }
+    if {"reporter", "partner"} <= all_dimensions or len(all_dimensions) >= 3:
         LOGGER.warning(LIMITATIONS)
 
     response = requests.get(
