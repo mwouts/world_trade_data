@@ -160,8 +160,8 @@ API and execute this tutorial. These integration tests require WITS availability
 
 # Releases
 
-Update `world_trade_data/version.py` and `CHANGELOG.md`, then publish a GitHub
-release with a matching `v`-prefixed tag (for example, `v0.1.2`). The CI workflow
+Update `world_trade_data/version.py` and `CHANGELOG.md`, then push a matching
+`v`-prefixed tag (for example, `v0.2.0`). The CI workflow
 checks the tag against package metadata, runs tests and hooks, builds the source
 distribution and wheel, and tests the installed wheel on every supported Python.
 Only then can the isolated publishing job upload those artifacts to PyPI using
