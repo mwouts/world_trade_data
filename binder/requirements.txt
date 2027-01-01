@@ -1,4 +1,4 @@
-jupyterlab>=4.6.6,<5
+jupyterlab>=4.6.7,<5
 jupytext
 plotly
 itables
